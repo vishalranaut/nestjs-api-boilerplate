@@ -243,6 +243,15 @@ describe('UsersService', () => {
   });
 
   describe('deleteUser() method', () => {
+    it('propagates lookup failures without calling delete', async () => {
+      const failure = new Error('repository unavailable');
+      repository.findById = jest.fn().mockRejectedValueOnce(failure);
+      const remove = jest.spyOn(repository, 'deleteUser');
+
+      await expect(service.deleteUser('any id')).rejects.toBe(failure);
+      expect(remove).not.toHaveBeenCalled();
+    });
+
     it('should remove a user by id', async () => {
       const removeSpy = jest.spyOn(repository, 'deleteUser');
       const user = await service.deleteUser('any id');
